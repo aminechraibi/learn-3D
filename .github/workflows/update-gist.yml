@@ -1,0 +1,156 @@
+name: Sync Shareable Link to GitHub Gist
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-gist
+  cancel-in-progress: true
+
+jobs:
+  sync-gist:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Create or update shareable Gist
+        env:
+          GIST_TOKEN: ${{ secrets.GIST_TOKEN }}
+          GIST_ID: ${{ vars.GIST_ID }}
+          APP_URL: ${{ vars.APP_URL }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_REPOSITORY_OWNER: ${{ github.repository_owner }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+        run: |
+          node - <<'EOF'
+          const fs = require('node:fs');
+
+          const appendSummary = (md) => {
+            if (process.env.GITHUB_STEP_SUMMARY) {
+              fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${md}\n`, 'utf8');
+            }
+          };
+
+          async function main() {
+            const token = (process.env.GIST_TOKEN || '').trim();
+            const gistId = (process.env.GIST_ID || '').trim();
+            const repoFull = process.env.GITHUB_REPOSITORY || '';
+            const owner = process.env.GITHUB_REPOSITORY_OWNER || repoFull.split('/')[0] || '';
+            const repoName = repoFull.split('/')[1] || '';
+            const eventName = process.env.GITHUB_EVENT_NAME || '';
+
+            if (!token) {
+              const msg = [
+                '### Gist sync skipped (`GIST_TOKEN` not configured)',
+                '',
+                'GitHub Actions default `GITHUB_TOKEN` cannot edit Gists. To enable automatic Gist updates:',
+                '1. Create a GitHub Personal Access Token with the **`gist`** scope (classic or fine-grained: Account permissions → Gists: Read and write).',
+                '2. Add it in **Settings → Secrets and variables → Actions → Secrets** as `GIST_TOKEN`.',
+                '3. Re-run this workflow. Copy the created Gist ID into **Variables** as `GIST_ID` so future runs update the same link.',
+              ].join('\n');
+              console.log(msg);
+              appendSummary(msg);
+              if (eventName === 'workflow_dispatch') {
+                process.exitCode = 1;
+              }
+              return;
+            }
+
+            const defaultPagesUrl =
+              repoName.toLowerCase() === `${owner.toLowerCase()}.github.io`
+                ? `https://${owner}.github.io/`
+                : `https://${owner}.github.io/${repoName}/`;
+
+            const liveUrl = (process.env.APP_URL || '').trim() || defaultPagesUrl;
+            const repoUrl = `https://github.com/${repoFull}`;
+
+            const shareCard = [
+              '# Learn 3D — Cours interactif de maths et graphisme 3D',
+              '',
+              `**Ouvrir l’application / Open the live app:** ${liveUrl}`,
+              '',
+              '> **FR :** Apprends la 3D pas à pas (points, grilles, espace XYZ, angles, vecteurs, matrices et caméras) avec des exercices interactifs gratuits, sans compte, sur téléphone et PC. 24 leçons prêtes sur 48 (chapitres 01 à 08), 10 labos et 8 projets.',
+              '>',
+              '> **EN:** Learn 3D graphics & 3D math visually for Three.js, WebGL, and game dev — no account required, mobile-first, in French (default), English, and Arabic. 24 of 48 lessons live (Chapters 01–08), 10 interactive labs, and 8 chapter projects.',
+              '',
+              `- **Live app:** ${liveUrl}`,
+              `- **Source code:** ${repoUrl}`,
+              '- **Support (Ko-fi):** https://ko-fi.com/P5P21ZQGK2',
+              '',
+              '*(Note: GitHub Gist displays text rather than running multi-file Vite apps directly, so share the live GitHub Pages link above — or this Gist page — with friends.)*',
+              '',
+            ].join('\n');
+
+            const readmeContent = fs.existsSync('README.md')
+              ? fs.readFileSync('README.md', 'utf8')
+              : '# Learn 3D\n';
+
+            const payload = {
+              description: `Learn 3D — Free interactive 3D graphics & math course (${liveUrl})`,
+              files: {
+                'learn-3d-share.md': { content: shareCard },
+                'README.md': { content: readmeContent },
+              },
+            };
+
+            const isUpdate = Boolean(gistId);
+            if (!isUpdate) {
+              payload.public = true;
+            }
+
+            const endpoint = isUpdate
+              ? `https://api.github.com/gists/${encodeURIComponent(gistId)}`
+              : 'https://api.github.com/gists';
+
+            const response = await fetch(endpoint, {
+              method: isUpdate ? 'PATCH' : 'POST',
+              headers: {
+                Accept: 'application/vnd.github+json',
+                Authorization: `Bearer ${token}`,
+                'Content-Type': 'application/json',
+                'User-Agent': 'learn-3d-gist-sync',
+                'X-GitHub-Api-Version': '2022-11-28',
+              },
+              body: JSON.stringify(payload),
+            });
+
+            if (!response.ok) {
+              const body = await response.text();
+              throw new Error(`GitHub Gist API returned ${response.status}: ${body.slice(0, 400)}`);
+            }
+
+            const data = await response.json();
+            const lines = [
+              isUpdate ? '### Gist updated' : '### Public Gist created',
+              '',
+              `- **Shareable Gist URL:** ${data.html_url}`,
+              `- **Gist ID:** \`${data.id}\``,
+              `- **Live app link inside Gist:** ${liveUrl}`,
+            ];
+            if (!isUpdate) {
+              lines.push(
+                '',
+                `Save \`${data.id}\` as repository variable \`GIST_ID\` (**Settings → Secrets and variables → Actions → Variables**) so future pushes update this same link instead of creating a new Gist.`
+              );
+            }
+            const summary = lines.join('\n');
+            console.log(summary);
+            appendSummary(summary);
+          }
+
+          main().catch((err) => {
+            console.error(err.message || err);
+            process.exit(1);
+          });
+          EOF

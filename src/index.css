@@ -1,0 +1,418 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", "Noto Sans Arabic", Roboto, Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+:root {
+  color-scheme: light;
+  --l3d-bg: #F2F7FF;
+  --l3d-surface: #FFFFFF;
+  --l3d-surface-subtle: #E6EFFD;
+  --l3d-surface-stage: #FFFFFF;
+  --l3d-border: #C5D5EE;
+  --l3d-border-strong: #8FAAD4;
+  --l3d-ink: #102544;
+  --l3d-ink-secondary: #334C70;
+  --l3d-ink-muted: #4C658A;
+  --l3d-primary: #1254C4;
+  --l3d-primary-hover: #0D429E;
+  --l3d-primary-ink: #FFFFFF;
+  --l3d-primary-text: #1254C4;
+  --l3d-primary-soft: #E1ECFD;
+  --l3d-accent: #F4AB32;
+  --l3d-accent-hover: #DF951D;
+  --l3d-accent-ink: #102544;
+  --l3d-accent-text: #855100;
+  --l3d-accent-soft: #FEF3DC;
+  --l3d-axis-x: #C43B2B;
+  --l3d-axis-y: #177A4A;
+  --l3d-axis-z: #1254C4;
+  --l3d-grid: #DCE6F5;
+  --l3d-grid-major: #B5C8E6;
+  --l3d-success: #146C43;
+  --l3d-success-soft: #E7F5ED;
+  --l3d-success-border: #9FD2B6;
+  --l3d-warning: #855100;
+  --l3d-warning-soft: #FEF3DC;
+  --l3d-warning-border: #EFC676;
+  --l3d-error: #B42318;
+  --l3d-error-soft: #FDECEC;
+  --l3d-error-border: #F1B0AA;
+  --l3d-focus: #1254C4;
+  --l3d-focus-offset: #FFFFFF;
+}
+
+.dark {
+  color-scheme: dark;
+  --l3d-bg: #0A1424;
+  --l3d-surface: #101E34;
+  --l3d-surface-subtle: #172947;
+  --l3d-surface-stage: #0D192C;
+  --l3d-border: #253C61;
+  --l3d-border-strong: #3E5D8F;
+  --l3d-ink: #EEF4FD;
+  --l3d-ink-secondary: #BDD0EA;
+  --l3d-ink-muted: #93AED3;
+  --l3d-primary: #2164D6;
+  --l3d-primary-hover: #3174E6;
+  --l3d-primary-ink: #FFFFFF;
+  --l3d-primary-text: #7AB0FF;
+  --l3d-primary-soft: #172F57;
+  --l3d-accent: #F4AB32;
+  --l3d-accent-hover: #F7BA52;
+  --l3d-accent-ink: #0A1424;
+  --l3d-accent-text: #F7BE5C;
+  --l3d-accent-soft: #2E220B;
+  --l3d-axis-x: #FF7B6B;
+  --l3d-axis-y: #4CD08A;
+  --l3d-axis-z: #6EA6FF;
+  --l3d-grid: #1A2D4C;
+  --l3d-grid-major: #2B456F;
+  --l3d-success: #5ED695;
+  --l3d-success-soft: #0E2B1E;
+  --l3d-success-border: #225E44;
+  --l3d-warning: #F7BE5C;
+  --l3d-warning-soft: #2E220B;
+  --l3d-warning-border: #735012;
+  --l3d-error: #FF8A80;
+  --l3d-error-soft: #331414;
+  --l3d-error-border: #7A2926;
+  --l3d-focus: #F4AB32;
+  --l3d-focus-offset: #0A1424;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    background-color: var(--l3d-bg);
+    color: var(--l3d-ink);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background-color: var(--l3d-bg);
+    color: var(--l3d-ink);
+    overflow-x: clip;
+  }
+
+  .dark body,
+  .dark {
+    letter-spacing: 0.008em;
+  }
+
+  #root {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--l3d-focus);
+    outline-offset: 2px;
+  }
+
+  button,
+  [role="tab"],
+  a,
+  select,
+  input {
+    font-family: inherit;
+  }
+}
+
+@utility h-dvh-safe {
+  height: 100vh;
+  height: 100dvh;
+}
+
+@utility min-h-dvh-safe {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pl-safe {
+  padding-left: env(safe-area-inset-left, 0px);
+}
+
+.pr-safe {
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+.ltr-math {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.ltr-code {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: left;
+  font-family: var(--font-mono);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Skip link for keyboard navigation */
+.skip-link {
+  position: absolute;
+  inset-inline-start: -9999px;
+  top: 0.5rem;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  background: var(--l3d-primary);
+  color: var(--l3d-primary-ink);
+  font-weight: 600;
+  border-radius: 0.5rem;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  inset-inline-start: 0.5rem;
+}
+
+/* Accessible 48px-tall touch range input */
+input[type="range"].l3d-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 48px;
+  background: transparent;
+  cursor: pointer;
+  margin: 0;
+  padding: 0;
+  touch-action: pan-y;
+}
+
+input[type="range"].l3d-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--l3d-border);
+}
+
+input[type="range"].l3d-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--l3d-primary);
+  border: 3px solid var(--l3d-surface);
+  box-shadow: 0 0 0 1.5px var(--l3d-primary), 0 1px 3px rgba(16, 37, 68, 0.25);
+  margin-top: -11px;
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+
+input[type="range"].l3d-slider:active::-webkit-slider-thumb {
+  transform: scale(1.1);
+  background: var(--l3d-accent);
+  box-shadow: 0 0 0 2px var(--l3d-ink);
+}
+
+input[type="range"].l3d-slider::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--l3d-border);
+}
+
+input[type="range"].l3d-slider::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: var(--l3d-primary);
+  border: 3px solid var(--l3d-surface);
+  box-shadow: 0 0 0 1.5px var(--l3d-primary), 0 1px 3px rgba(16, 37, 68, 0.25);
+  transition: transform 120ms ease, background-color 120ms ease;
+}
+
+input[type="range"].l3d-slider:active::-moz-range-thumb {
+  transform: scale(1.1);
+  background: var(--l3d-accent);
+  box-shadow: 0 0 0 2px var(--l3d-ink);
+}
+
+/* Portrait scene height with compact/default/expanded options (layered so md/lg utilities override) */
+@layer components {
+  .l3d-stage-portrait-compact {
+    height: 22vh;
+    height: 22dvh;
+    min-height: 140px;
+    max-height: 196px;
+  }
+
+  .l3d-stage-portrait-default {
+    height: 32vh;
+    height: 32dvh;
+    min-height: 176px;
+    max-height: 276px;
+  }
+
+  .l3d-stage-portrait-default-3d {
+    height: 37vh;
+    height: 37dvh;
+    min-height: 224px;
+    max-height: 316px;
+  }
+
+  .l3d-stage-portrait-expanded {
+    height: 48vh;
+    height: 48dvh;
+    min-height: 250px;
+    max-height: 410px;
+  }
+
+  .l3d-stage-portrait-keyboard {
+    height: 52px;
+    min-height: 52px;
+    max-height: 52px;
+    overflow: hidden;
+  }
+}
+
+/* Mobile portrait: keep the top visualization pinned while the interactive panel scrolls below */
+@media (max-width: 767px) and (min-height: 500px) {
+  .l3d-lesson-shell {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .l3d-lesson-workspace,
+  .l3d-lesson-layout,
+  .l3d-lesson-inspector {
+    overflow: hidden;
+  }
+
+  .l3d-lesson-stage-wrap {
+    z-index: 10;
+    box-shadow: 0 4px 12px -8px rgba(16, 37, 68, 0.28);
+  }
+}
+
+/* Lock lesson shell to viewport on tablet/desktop split view so the scene stays visible while the right pane scrolls */
+@media (min-width: 768px) {
+  .l3d-lesson-shell {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .l3d-lesson-stage-wrap {
+    height: 100%;
+    min-height: 0;
+    max-height: none;
+  }
+}
+
+/* Short landscape phone: scene & controls side by side with pinned scene */
+@media (max-height: 499px) and (min-width: 560px) and (max-width: 767px) {
+  .l3d-lesson-shell {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .l3d-lesson-workspace,
+  .l3d-lesson-inspector {
+    overflow: hidden;
+  }
+
+  .l3d-lesson-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+  }
+
+  .l3d-lesson-stage-wrap {
+    height: 100%;
+    min-height: 0;
+    max-height: none;
+    border-inline-end: 1px solid var(--l3d-border);
+    border-bottom: 0;
+  }
+}
+
+/* Keep standalone Lab / Project visualization pinned below the 56px header on mobile when height permits */
+@media (max-width: 1023px) and (min-height: 520px) {
+  .l3d-mobile-sticky-stage {
+    position: sticky;
+    top: 56px;
+    z-index: 10;
+    box-shadow: 0 6px 14px -10px rgba(16, 37, 68, 0.28);
+  }
+}
+
+/* KaTeX overflow scroll container */
+.katex-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+  padding-block: 0.25rem;
+}
+
+.katex-scroll .katex {
+  font-size: 1.08em;
+  color: var(--l3d-ink);
+}
+
+/* Indeterminate loading progress bar */
+@keyframes l3d-indeterminate {
+  0% {
+    transform: translateX(-100%) scaleX(0.35);
+  }
+  50% {
+    transform: translateX(35%) scaleX(0.6);
+  }
+  100% {
+    transform: translateX(100%) scaleX(0.35);
+  }
+}
+
+.l3d-progress-bar {
+  width: 100%;
+  transform-origin: left center;
+  animation: l3d-indeterminate 1.1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .l3d-progress-bar {
+    transform: none;
+    animation: none;
+  }
+}

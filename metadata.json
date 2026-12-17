@@ -1,0 +1,8 @@
+{
+  "name": "Learn 3D",
+  "description": "A mobile-first interactive course teaching 3D graphics from signed numbers and coordinates to vectors, matrices, cameras, and rendering.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

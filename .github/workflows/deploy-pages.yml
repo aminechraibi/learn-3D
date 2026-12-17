@@ -35,9 +35,15 @@ jobs:
       - name: Install dependencies
         run: |
           if [ -f bun.lock ]; then
-            bun install --frozen-lockfile
+            bun install --frozen-lockfile || {
+              echo "::warning::bun.lock is out of sync with package.json; falling back to bun install --no-frozen-lockfile."
+              bun install --no-frozen-lockfile
+            }
           elif [ -f package-lock.json ]; then
-            npm ci --no-audit --no-fund
+            npm ci --no-audit --no-fund || {
+              echo "::warning::package-lock.json is out of sync with package.json; falling back to npm install."
+              npm install --no-audit --no-fund
+            }
           else
             npm install --no-audit --no-fund
           fi

@@ -107,8 +107,8 @@ Two GitHub Actions workflows are included under `.github/workflows/`:
 
 1. **Live app on GitHub Pages (`.github/workflows/deploy-pages.yml`)** — Recommended link to send to friends (`https://<username>.github.io/<repo>/`). No secrets required:
    - Push this repository to GitHub (branch `main`).
-   - Open **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
-   - Every push to `main` (or manual run) runs `typecheck`, `test`, builds with `VITE_BASE_PATH=./`, and publishes the live app.
+   - Open **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions** (the workflow also requests automatic enablement; note that GitHub Free requires a **public** repository for Pages, while private repos require GitHub Pro/Team).
+   - Every push to `main` (or manual run) uses Node 22 (latest patch, `>= 22.22.2`), installs locked dependencies from `bun.lock` when present (falling back to `npm`), runs `typecheck` and `test`, builds with `VITE_BASE_PATH=./`, and publishes the live app.
 2. **Auto-updated GitHub Gist (`.github/workflows/update-gist.yml`)** — Publishes a clean bilingual share card (`learn-3d-share.md`, linking to your live app) plus `README.md` to a public Gist (GitHub Gist displays text/code and does not host multi-file Vite/Three.js apps directly, so the Gist points friends straight to the live link):
    - Create a GitHub Personal Access Token with **Gist** write permission (classic `gist` scope, or fine-grained *Account permissions → Gists: Read and write*).
    - Add it in **Settings → Secrets and variables → Actions → Secrets** as `GIST_TOKEN`.

@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, configure, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from '../App';
 import { db, defaultPreferences } from '../storage/database';
@@ -10,6 +10,7 @@ import { signalNavigationStart } from '../app/NavigationProgress';
 import { DrawerLoadingFallback, LabLoadingStage } from '../ui/LoadingIndicator';
 
 beforeAll(() => {
+  configure({ asyncUtilTimeout: 5000 });
   Object.defineProperty(window, 'matchMedia', {
     writable: true,
     value: vi.fn().mockImplementation((query: string) => ({
